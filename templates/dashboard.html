@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七钛空间后台管理 - 控制面板</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; background: #f0f2f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .sidebar { background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: white; min-height: 100vh; padding: 0; position: fixed; width: 240px; left: 0; top: 0; z-index: 100; }
+        .sidebar-brand { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-brand h4 { margin: 0; font-weight: 700; font-size: 18px; }
+        .sidebar-brand small { color: rgba(255,255,255,0.5); font-size: 12px; }
+        .sidebar-nav { padding: 16px 12px; }
+        .sidebar-nav a { color: rgba(255,255,255,0.7); text-decoration: none; display: flex; align-items: center; padding: 12px 16px; margin-bottom: 4px; border-radius: 8px; transition: all 0.2s; font-size: 14px; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-nav a.active { background: rgba(102,126,234,0.3); color: white; font-weight: 600; }
+        .sidebar-nav a .icon { margin-right: 12px; font-size: 18px; width: 24px; text-align: center; }
+        .main-content { margin-left: 240px; padding: 24px; }
+        .page-header { margin-bottom: 24px; }
+        .page-header h2 { font-size: 24px; font-weight: 700; color: #1a1a2e; margin: 0; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; border: none; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+        .stat-card .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; }
+        .stat-card .stat-value { font-size: 28px; font-weight: 700; color: #1a1a2e; }
+        .stat-card .stat-label { font-size: 13px; color: #8c8c8c; margin-top: 4px; }
+        .chart-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: none; }
+        .chart-card h6 { font-weight: 600; color: #1a1a2e; margin-bottom: 16px; font-size: 15px; }
+        .data-card { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: none; overflow: hidden; }
+        .data-card .card-header-custom { padding: 16px 20px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+        .data-card .card-header-custom h6 { font-weight: 600; color: #1a1a2e; margin: 0; font-size: 15px; }
+        .data-card .card-header-custom a { font-size: 13px; text-decoration: none; color: #667eea; }
+        .table { margin: 0; }
+        .table th { font-size: 12px; font-weight: 600; color: #8c8c8c; text-transform: uppercase; letter-spacing: 0.5px; border-bottom-width: 1px; padding: 12px 16px; }
+        .table td { font-size: 13px; padding: 12px 16px; vertical-align: middle; }
+        .badge-status { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        .badge-approved { background: #f6ffed; color: #52c41a; }
+        .badge-pending { background: #fff7e6; color: #fa8c16; }
+        .badge-paid { background: #f6ffed; color: #52c41a; }
+        .badge-pending-pay { background: #fff7e6; color: #fa8c16; }
+    </style>
+</head>
+<body>
+    {% include '_sidebar.html' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h2>控制面板</h2>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#e8f4fd;color:#1890ff;">👥</div>
+                    <div class="stat-value">{{ stats.total_users }}</div>
+                    <div class="stat-label">总用户数</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#f6ffed;color:#52c41a;">✅</div>
+                    <div class="stat-value">{{ stats.active_users }}</div>
+                    <div class="stat-label">活跃用户(30天)</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#fff7e6;color:#fa8c16;">💳</div>
+                    <div class="stat-value">{{ stats.pending_payments }}</div>
+                    <div class="stat-label">待处理支付</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#fff1f0;color:#f5222d;">🚨</div>
+                    <div class="stat-value">{{ stats.pending_reports }}</div>
+                    <div class="stat-label">待处理举报</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="chart-card">
+                    <h6>用户注册趋势(近7天)</h6>
+                    <canvas id="registerChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="chart-card">
+                    <h6>用户状态分布</h6>
+                    <canvas id="statusChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="chart-card">
+                    <h6>政治面貌分布</h6>
+                    <canvas id="politicalChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="data-card">
+                    <div class="card-header-custom">
+                        <h6>最近注册用户</h6>
+                        <a href="/admin/users">查看全部 →</a>
+                    </div>
+                    <table class="table">
+                        <thead><tr><th>柒客ID</th><th>昵称</th><th>邮箱</th><th>注册时间</th><th>状态</th></tr></thead>
+                        <tbody>
+                            {% for user in recent_users %}
+                            <tr>
+                                <td><a href="/admin/user/{{ user.qike_id }}" style="color:#667eea;text-decoration:none;font-weight:500;">{{ user.qike_id }}</a></td>
+                                <td>{{ user.nickname }}</td>
+                                <td>{{ user.email or '-' }}</td>
+                                <td>{{ user.create_time }}</td>
+                                <td>{% if user.status == 'approved' %}<span class="badge-status badge-approved">已通过</span>{% else %}<span class="badge-status badge-pending">待审核</span>{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="data-card">
+                    <div class="card-header-custom">
+                        <h6>最近支付记录</h6>
+                        <a href="/admin/payments">查看全部 →</a>
+                    </div>
+                    <table class="table">
+                        <thead><tr><th>订单号</th><th>用户ID</th><th>类型</th><th>金额</th><th>状态</th></tr></thead>
+                        <tbody>
+                            {% for payment in recent_payments %}
+                            <tr>
+                                <td style="font-size:12px;">{{ payment.order_id }}</td>
+                                <td>{{ payment.qike_id }}</td>
+                                <td>{{ '月费' if payment.payment_type == 'monthly' else '年费' }}</td>
+                                <td>¥{{ payment.amount }}</td>
+                                <td>{% if payment.status == 'paid' %}<span class="badge-status badge-paid">已支付</span>{% else %}<span class="badge-status badge-pending-pay">待支付</span>{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const registerData = {{ register_data | safe }};
+    const statusData = {{ status_data | safe }};
+    const politicalData = {{ political_data | safe }};
+
+    new Chart(document.getElementById('registerChart'), {
+        type: 'bar',
+        data: {
+            labels: registerData.labels,
+            datasets: [{
+                label: '注册人数',
+                data: registerData.values,
+                backgroundColor: 'rgba(102,126,234,0.7)',
+                borderRadius: 6,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusData.labels,
+            datasets: [{
+                data: statusData.values,
+                backgroundColor: ['#52c41a', '#fa8c16', '#f5222d'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } },
+            cutout: '60%'
+        }
+    });
+
+    new Chart(document.getElementById('politicalChart'), {
+        type: 'doughnut',
+        data: {
+            labels: politicalData.labels,
+            datasets: [{
+                data: politicalData.values,
+                backgroundColor: ['#f5222d', '#1890ff', '#fa8c16', '#8c8c8c'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } },
+            cutout: '60%'
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+{
+  "categories": {
+    "daily": "日常互动",
+    "identity": "身份认证",
+    "contribution": "内容贡献",
+    "community": "社区监督",
+    "streak": "连续奖励",
+    "exchange": "兑换转账"
+  },
+  "rules": {
+    "daily_login": {
+      "name": "每日登录",
+      "category": "daily",
+      "description": "每日首次登录获得",
+      "points": 0.1,
+      "enabled": true
+    },
+    "emoji_activity": {
+      "name": "表情包活动",
+      "category": "daily",
+      "description": "进入表情包活动页并添加表情包",
+      "points": 1,
+      "enabled": true
+    },
+    "party_certification": {
+      "name": "党员认证",
+      "category": "identity",
+      "description": "成功认证党员身份",
+      "points": 10,
+      "enabled": true
+    },
+    "volunteer_apply": {
+      "name": "申请志愿者",
+      "category": "identity",
+      "description": "成功提交志愿者申请",
+      "points": 10,
+      "enabled": true
+    },
+    "diary_reward": {
+      "name": "日记奖励",
+      "category": "contribution",
+      "description": "日记AI分析完成后自动发放",
+      "points": 0.2,
+      "enabled": true
+    },
+    "payment_diary": {
+      "name": "缴费/日记",
+      "category": "contribution",
+      "description": "按时缴费或填写日记",
+      "points": 1,
+      "enabled": true
+    },
+    "co_create_feedback": {
+      "name": "共创反馈",
+      "category": "contribution",
+      "description": "成功提交共创反馈",
+      "points": 3,
+      "enabled": true
+    },
+    "harbor_help": {
+      "name": "港湾求助",
+      "category": "contribution",
+      "description": "在港湾提交一次求助",
+      "points": 1,
+      "enabled": true
+    },
+    "volunteer_help": {
+      "name": "志愿者帮助",
+      "category": "contribution",
+      "description": "作为志愿者帮助柒客一次",
+      "points": 5,
+      "enabled": true
+    },
+    "report": {
+      "name": "举报监督",
+      "category": "community",
+      "description": "有效举报社群中不良行为",
+      "points": 2,
+      "enabled": true
+    },
+    "streak_bonus_3": {
+      "name": "连续3天记录",
+      "category": "streak",
+      "description": "连续3天写日记额外奖励",
+      "points": 0.5,
+      "enabled": true
+    },
+    "streak_bonus_7": {
+      "name": "连续7天记录",
+      "category": "streak",
+      "description": "连续7天写日记额外奖励",
+      "points": 0.7,
+      "enabled": true
+    },
+    "streak_bonus_14": {
+      "name": "连续14天记录",
+      "category": "streak",
+      "description": "连续14天写日记额外奖励",
+      "points": 2,
+      "enabled": true
+    },
+    "streak_bonus_30": {
+      "name": "连续30天记录",
+      "category": "streak",
+      "description": "连续30天写日记额外奖励",
+      "points": 5,
+      "enabled": true
+    },
+    "guidance_reward": {
+      "name": "机缘完成",
+      "category": "contribution",
+      "description": "完成人生系统机缘任务",
+      "points": 1,
+      "points_min": 1,
+      "points_max": 3,
+      "enabled": true
+    },
+    "exchange": {
+      "name": "积分兑换",
+      "category": "exchange",
+      "description": "兑换商品扣减积分",
+      "points": 0,
+      "enabled": true
+    },
+    "exchange_ic_card": {
+      "name": "IC卡兑换",
+      "category": "exchange",
+      "description": "兑换实体柒客身份IC卡",
+      "points": 50,
+      "enabled": true
+    },
+    "transfer": {
+      "name": "积分转账",
+      "category": "exchange",
+      "description": "用户间积分转账",
+      "points": 0,
+      "enabled": true
+    }
+  },
+  "limits": {
+    "max_per_transaction": 1000,
+    "min_per_transaction": -500
+  },
+  "update_notes": "此配置文件是积分系统的唯一标准，后端所有积分发放都从此文件读取规则。修改后即时生效，无需重启服务。"
+}

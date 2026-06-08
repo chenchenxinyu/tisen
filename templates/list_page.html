@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七钛空间后台管理 - {{ page_title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; background: #f0f2f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .sidebar { background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: white; min-height: 100vh; padding: 0; position: fixed; width: 240px; left: 0; top: 0; z-index: 100; }
+        .sidebar-brand { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-brand h4 { margin: 0; font-weight: 700; font-size: 18px; }
+        .sidebar-brand small { color: rgba(255,255,255,0.5); font-size: 12px; }
+        .sidebar-nav { padding: 16px 12px; }
+        .sidebar-nav a { color: rgba(255,255,255,0.7); text-decoration: none; display: flex; align-items: center; padding: 12px 16px; margin-bottom: 4px; border-radius: 8px; transition: all 0.2s; font-size: 14px; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-nav a.active { background: rgba(102,126,234,0.3); color: white; font-weight: 600; }
+        .sidebar-nav a .icon { margin-right: 12px; font-size: 18px; width: 24px; text-align: center; }
+        .main-content { margin-left: 240px; padding: 24px; }
+        .page-header { margin-bottom: 24px; }
+        .page-header h2 { font-size: 24px; font-weight: 700; color: #1a1a2e; margin: 0; }
+        .data-card { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: none; overflow: hidden; }
+        .data-card .card-header-custom { padding: 16px 20px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+        .data-card .card-header-custom h6 { font-weight: 600; color: #1a1a2e; margin: 0; font-size: 15px; }
+        .table { margin: 0; }
+        .table th { font-size: 12px; font-weight: 600; color: #8c8c8c; text-transform: uppercase; letter-spacing: 0.5px; border-bottom-width: 1px; padding: 12px 16px; background: #fafafa; }
+        .table td { font-size: 13px; padding: 12px 16px; vertical-align: middle; }
+        .badge-status { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        .badge-approved { background: #f6ffed; color: #52c41a; }
+        .badge-pending { background: #fff7e6; color: #fa8c16; }
+        .badge-banned { background: #fff1f0; color: #f5222d; }
+        .badge-paid { background: #f6ffed; color: #52c41a; }
+        .badge-read { background: #e8f4fd; color: #1890ff; }
+        .empty-state { padding: 60px 20px; text-align: center; color: #8c8c8c; }
+        .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+    {% include '_sidebar.html' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h2>{{ page_title }}</h2>
+        </div>
+
+        {% if back_url %}
+        <div style="margin-bottom:16px">
+            <a href="{{ back_url }}" style="color:#667eea;text-decoration:none;font-size:14px">← 返回</a>
+        </div>
+        {% endif %}
+
+        {% if stats %}
+        <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+            {% for s in stats %}
+            <div style="background:#fff;padding:16px 24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);min-width:120px">
+                <div style="font-size:24px;font-weight:700;color:#1a1a2e">{{ s.value }}</div>
+                <div style="font-size:13px;color:#8c8c8c">{{ s.label }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if extra_html %}
+        {{ extra_html|safe }}
+        {% endif %}
+
+        {% if items %}
+        <div class="data-card">
+            <table class="table">
+                <thead>
+                    <tr>
+                        {% for col in columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        {% for val in item.cols %}
+                        <td>{{ val|safe }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="data-card">
+            <div class="empty-state">
+                <div class="icon">📭</div>
+                <p>暂无数据</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

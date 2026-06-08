@@ -1,0 +1,23 @@
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h4>七钛空间</h4>
+            <small>后台管理系统 v2.0</small>
+        </div>
+        <div class="sidebar-nav">
+            {% set ap = active_page|default('') %}
+            <a href="/admin" {% if ap == 'dashboard' %}class="active"{% endif %}><span class="icon">📊</span>控制面板</a>
+            <a href="/admin/users" {% if ap == 'users' %}class="active"{% endif %}><span class="icon">👥</span>用户管理</a>
+            <a href="/admin/payments" {% if ap == 'payments' %}class="active"{% endif %}><span class="icon">💳</span>支付管理</a>
+            <a href="/admin/messages" {% if ap == 'messages' %}class="active"{% endif %}><span class="icon">💬</span>消息管理</a>
+            <a href="/admin/reports" {% if ap == 'reports' %}class="active"{% endif %}><span class="icon">🚨</span>举报管理</a>
+            <a href="/admin/volunteers" {% if ap == 'volunteers' %}class="active"{% endif %}><span class="icon">🙋</span>志愿者管理</a>
+            <a href="/admin/feedback" {% if ap == 'feedback' %}class="active"{% endif %}><span class="icon">💡</span>共创反馈</a>
+            <a href="/admin/diaries_v2" {% if ap == 'diaries_v2' %}class="active"{% endif %}><span class="icon">📔</span>日记管理</a>
+            <a href="/admin/life_system" {% if ap == 'life_system' %}class="active"{% endif %}><span class="icon">🌱</span>人生系统进度</a>
+            <a href="/admin/system_activity" {% if ap == 'system_activity' %}class="active"{% endif %}><span class="icon">🎯</span>七钛人生系统</a>
+            <a href="/admin/ai_prompts" {% if ap == 'ai_prompts' %}class="active"{% endif %}><span class="icon">🤖</span>AI Prompt管理</a>
+            <a href="/admin/points_config" {% if ap == 'points_config' %}class="active"{% endif %}><span class="icon">💰</span>积分规则管理</a>
+            <a href="/admin/notifications" {% if ap == 'notifications' %}class="active"{% endif %}><span class="icon">📢</span>通知推送</a>
+            <a href="/admin/logout" style="margin-top:24px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;"><span class="icon">🚪</span>退出登录</a>
+        </div>
+    </div>

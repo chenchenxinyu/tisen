@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七钛空间后台管理 - 积分规则管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; background: #f0f2f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .sidebar { background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: white; min-height: 100vh; padding: 0; position: fixed; width: 240px; left: 0; top: 0; z-index: 100; }
+        .sidebar-brand { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-brand h4 { margin: 0; font-weight: 700; font-size: 18px; }
+        .sidebar-brand small { color: rgba(255,255,255,0.5); font-size: 12px; }
+        .sidebar-nav { padding: 16px 12px; }
+        .sidebar-nav a { color: rgba(255,255,255,0.7); text-decoration: none; display: flex; align-items: center; padding: 12px 16px; margin-bottom: 4px; border-radius: 8px; transition: all 0.2s; font-size: 14px; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-nav a.active { background: rgba(102,126,234,0.3); color: white; font-weight: 600; }
+        .sidebar-nav a .icon { margin-right: 12px; font-size: 18px; width: 24px; text-align: center; }
+        .main-content { margin-left: 240px; padding: 24px; }
+        .page-header { margin-bottom: 24px; }
+        .page-header h2 { font-size: 24px; font-weight: 700; color: #1a1a2e; margin: 0; }
+        .rule-card { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow: hidden; margin-bottom: 16px; transition: transform 0.2s, box-shadow 0.2s; }
+        .rule-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .rule-card-body { padding: 20px; display: flex; align-items: center; justify-content: space-between; }
+        .rule-info { flex: 1; }
+        .rule-key { font-size: 12px; color: #8c8c8c; font-family: 'Courier New', monospace; background: #f5f5f5; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 6px; }
+        .rule-name { font-size: 16px; font-weight: 600; color: #1a1a2e; margin-bottom: 4px; }
+        .rule-desc { font-size: 13px; color: #8c8c8c; }
+        .rule-controls { display: flex; align-items: center; gap: 16px; }
+        .points-input { width: 80px; text-align: center; border: 1px solid #e8e8e8; border-radius: 8px; padding: 8px; font-size: 16px; font-weight: 600; color: #667eea; }
+        .points-input:focus { border-color: #667eea; outline: none; }
+        .points-label { font-size: 12px; color: #8c8c8c; text-align: center; margin-top: 2px; }
+        .toggle-switch { position: relative; width: 44px; height: 24px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #ccc; border-radius: 24px; transition: 0.3s; }
+        .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+        .toggle-switch input:checked + .toggle-slider { background: #667eea; }
+        .toggle-switch input:checked + .toggle-slider:before { transform: translateX(20px); }
+        .limit-card { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 20px; }
+        .limit-card h5 { font-weight: 600; color: #1a1a2e; margin-bottom: 16px; font-size: 15px; }
+        .limit-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .limit-label { font-size: 14px; color: #666; min-width: 120px; }
+        .limit-input { width: 120px; border: 1px solid #e8e8e8; border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+        .limit-input:focus { border-color: #667eea; outline: none; }
+        .btn-save { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; padding: 10px 32px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
+        .btn-save:hover { opacity: 0.9; color: white; }
+        .btn-reset { background: #f5f5f5; border: 1px solid #e8e8e8; color: #666; padding: 10px 32px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+        .toast-msg { position: fixed; top: 20px; right: 20px; padding: 12px 24px; border-radius: 8px; color: white; font-size: 14px; z-index: 9999; display: none; }
+        .toast-success { background: #52c41a; }
+        .toast-error { background: #ff4d4f; }
+        .section-title { font-size: 16px; font-weight: 600; color: #1a1a2e; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .section-title .badge-count { background: #667eea; color: white; font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+        .disabled-card { opacity: 0.5; }
+        .note-box { background: #fffbe6; border: 1px solid #ffe58f; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #8c6d1f; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div id="toast" class="toast-msg"></div>
+    {% include '_sidebar.html' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h2>💰 积分规则管理</h2>
+            <p style="color:#8c8c8c;font-size:14px;margin-top:4px;">统一管理所有积分发放规则，修改后即时生效，无需重启服务</p>
+        </div>
+
+        <div class="note-box">
+            ⚠️ 此配置是积分系统的<strong>唯一标准</strong>，后端所有积分发放都从此文件读取规则。禁用某条规则后，对应场景将不再自动发放积分。
+        </div>
+
+        <div class="section-title">
+            积分规则 <span class="badge-count" id="ruleCount">0</span>
+        </div>
+
+        <div id="rulesContainer"></div>
+
+        <div class="section-title" style="margin-top:24px;">
+            全局限额
+        </div>
+
+        <div class="limit-card">
+            <div class="limit-row">
+                <span class="limit-label">单次最大积分</span>
+                <input type="number" class="limit-input" id="limitMax" value="1000">
+            </div>
+            <div class="limit-row">
+                <span class="limit-label">单次最小积分</span>
+                <input type="number" class="limit-input" id="limitMin" value="-500">
+            </div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:20px;">
+            <button class="btn-save" onclick="saveConfig()">💾 保存所有修改</button>
+            <button class="btn-reset" onclick="loadConfig()">🔄 重新加载</button>
+        </div>
+    </div>
+
+    <script>
+        function showToast(msg, type) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast-msg ' + (type === 'error' ? 'toast-error' : 'toast-success');
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2500);
+        }
+
+        async function loadConfig() {
+            try {
+                const resp = await fetch('/admin/points_config/get');
+                const data = await resp.json();
+                if (data.code !== 0) { showToast(data.msg || '加载失败', 'error'); return; }
+
+                const config = JSON.parse(data.data);
+                const rules = config.rules || {};
+                const limits = config.limits || {};
+                const categories = config.categories || {};
+
+                document.getElementById('limitMax').value = limits.max_per_transaction || 1000;
+                document.getElementById('limitMin').value = limits.min_per_transaction || -500;
+
+                const container = document.getElementById('rulesContainer');
+                container.innerHTML = '';
+
+                const keys = Object.keys(rules);
+                document.getElementById('ruleCount').textContent = keys.length;
+
+                const grouped = {};
+                keys.forEach(key => {
+                    const cat = rules[key].category || 'other';
+                    if (!grouped[cat]) grouped[cat] = [];
+                    grouped[cat].push({ key, ...rules[key] });
+                });
+
+                const catOrder = ['daily', 'identity', 'contribution', 'community', 'streak', 'exchange', 'other'];
+                const catIcons = { daily: '📅', identity: '🪪', contribution: '✍️', community: '🛡️', streak: '🔥', exchange: '🔄', other: '📌' };
+
+                catOrder.forEach(cat => {
+                    if (!grouped[cat] || grouped[cat].length === 0) return;
+                    const catName = categories[cat] || cat;
+                    const catIcon = catIcons[cat] || '📌';
+                    const section = document.createElement('div');
+                    section.style.marginBottom = '20px';
+                    section.innerHTML = `<div class="section-title" style="margin-bottom:12px;">${catIcon} ${catName} <span class="badge-count">${grouped[cat].length}</span></div>`;
+
+                    grouped[cat].forEach(rule => {
+                        const card = document.createElement('div');
+                        card.className = 'rule-card' + (rule.enabled ? '' : ' disabled-card');
+                        card.innerHTML = `
+                            <div class="rule-card-body">
+                                <div class="rule-info">
+                                    <div class="rule-key">${rule.key}</div>
+                                    <div class="rule-name">${rule.name || rule.key}</div>
+                                    <div class="rule-desc">${rule.description || ''}</div>
+                                </div>
+                                <div class="rule-controls">
+                                    <div style="text-align:center;">
+                                        <input type="number" class="points-input" id="pts_${rule.key}" value="${rule.points || 0}" step="0.1">
+                                        <div class="points-label">积分值</div>
+                                    </div>
+                                    <div style="text-align:center;">
+                                        <input type="number" class="points-input" id="pts_min_${rule.key}" value="${rule.points_min !== undefined ? rule.points_min : ''}" step="1" style="width:60px;font-size:13px;color:#52c41a;" placeholder="最小">
+                                        <div class="points-label">最小值</div>
+                                    </div>
+                                    <div style="text-align:center;">
+                                        <input type="number" class="points-input" id="pts_max_${rule.key}" value="${rule.points_max !== undefined ? rule.points_max : ''}" step="1" style="width:60px;font-size:13px;color:#ff4d4f;" placeholder="最大">
+                                        <div class="points-label">最大值</div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="en_${rule.key}" ${rule.enabled ? 'checked' : ''}>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        `;
+                        section.appendChild(card);
+                    });
+                    container.appendChild(section);
+                });
+            } catch (e) {
+                showToast('加载失败: ' + e.message, 'error');
+            }
+        }
+
+        async function saveConfig() {
+            try {
+                const resp = await fetch('/admin/points_config/get');
+                const data = await resp.json();
+                if (data.code !== 0) { showToast(data.msg || '读取失败', 'error'); return; }
+
+                const config = JSON.parse(data.data);
+                const rules = config.rules || {};
+
+                Object.keys(rules).forEach(key => {
+                    const ptsEl = document.getElementById('pts_' + key);
+                    const minEl = document.getElementById('pts_min_' + key);
+                    const maxEl = document.getElementById('pts_max_' + key);
+                    const enEl = document.getElementById('en_' + key);
+
+                    if (ptsEl) rules[key].points = parseFloat(ptsEl.value) || 0;
+                    if (minEl && minEl.value !== '') rules[key].points_min = parseInt(minEl.value);
+                    else delete rules[key].points_min;
+                    if (maxEl && maxEl.value !== '') rules[key].points_max = parseInt(maxEl.value);
+                    else delete rules[key].points_max;
+                    if (enEl) rules[key].enabled = enEl.checked;
+                });
+
+                config.rules = rules;
+                config.limits = {
+                    max_per_transaction: parseFloat(document.getElementById('limitMax').value) || 1000,
+                    min_per_transaction: parseFloat(document.getElementById('limitMin').value) || -500
+                };
+
+                const saveResp = await fetch('/admin/points_config/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: JSON.stringify(config, null, 2) })
+                });
+                const saveData = await saveResp.json();
+                if (saveData.code === 0) {
+                    showToast('保存成功，即时生效！');
+                    loadConfig();
+                } else {
+                    showToast(saveData.msg || '保存失败', 'error');
+                }
+            } catch (e) {
+                showToast('保存失败: ' + e.message, 'error');
+            }
+        }
+
+        loadConfig();
+    </script>
+</body>
+</html>

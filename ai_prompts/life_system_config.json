@@ -1,0 +1,98 @@
+{
+  "stages": [
+    {
+      "key": "not_entered",
+      "name": "未入江湖",
+      "icon": "🌑",
+      "threshold": 0,
+      "desc": "刚踏入这片天地，一切皆有可能。",
+      "detail_desc": "你还没有写过日记，系统对你一无所知。写下第一笔，江湖的大门就会为你打开。",
+      "encouragement": "不必想太多，随便写点什么就好。",
+      "milestone_hint": "写下第一篇日记，开启你的命盘。"
+    },
+    {
+      "key": "clue_visible",
+      "name": "线索浮现",
+      "icon": "🔮",
+      "threshold": 20,
+      "desc": "日记里的关键词正在聚成线索，继续自然记录即可。",
+      "detail_desc": "系统开始在你的文字里发现一些反复出现的模式。不用刻意做什么，继续记录就好，线索会自己浮出水面。",
+      "encouragement": "你留下的每一笔，都在让命盘更清晰。",
+      "milestone_hint": "继续记录，当进度到达50时，心法将初步成形。"
+    },
+    {
+      "key": "mind_forming",
+      "name": "心法初成",
+      "icon": "📖",
+      "threshold": 50,
+      "desc": "你的情绪节奏、行事风格，系统已初步看懂。",
+      "detail_desc": "系统对你有了初步画像，四大子系统开始各自运转。你可以开始收到更精准的机缘和引路。",
+      "encouragement": "心法初成，路还长，但你已经不一样了。",
+      "milestone_hint": "继续积累，进度到达80时，命盘将完全显影。"
+    },
+    {
+      "key": "destiny_revealed",
+      "name": "命盘显影",
+      "icon": "🌌",
+      "threshold": 80,
+      "desc": "你的成长脉络、情绪节律、人际脉络，皆可照见。",
+      "detail_desc": "系统已经深度理解你的四大维度。人生外挂全面上线，每一条建议都是为你量身定制。",
+      "encouragement": "命盘已显，往后每一步，系统都在。",
+      "milestone_hint": "持续记录，命盘会越来越精确。"
+    }
+  ],
+  "max_progress": 100,
+  "subsystems": [
+    {
+      "key": "career_study",
+      "name": "学业职业系统",
+      "alias": "步步为营",
+      "icon": "📚",
+      "desc": "帮助你持续成长能力，看见学习节奏、职业试探、能力路线。",
+      "unlock_threshold": 20,
+      "related_dimensions": ["study_progress", "career_explore", "focus", "action"]
+    },
+    {
+      "key": "emotion",
+      "name": "情绪系统",
+      "alias": "幸福心法",
+      "icon": "🌊",
+      "desc": "识别情绪波动，让你更稳定、更开心。",
+      "unlock_threshold": 15,
+      "related_dimensions": ["emotion_stability", "self_reflection", "mindfulness"]
+    },
+    {
+      "key": "relationship",
+      "name": "人际关系系统",
+      "alias": "人脉攻略",
+      "icon": "🤝",
+      "desc": "从日记中提到的人物、关系、互动里分析相处模式。",
+      "unlock_threshold": 20,
+      "related_dimensions": ["relationship_temperature"]
+    },
+    {
+      "key": "self_growth",
+      "name": "自我成长系统",
+      "alias": "照见自我",
+      "icon": "🪞",
+      "desc": "加深自我认知，建立完整的自我完整性。",
+      "unlock_threshold": 10,
+      "related_dimensions": ["self_reflection", "action", "life_order"]
+    }
+  ],
+  "dimensions": [
+    {"key": "focus", "name": "专注", "icon": "🎯", "desc": "你投入注意力的深度和持续性", "subsystem": "career_study"},
+    {"key": "action", "name": "行动", "icon": "⚡", "desc": "你把想法变成现实的执行力", "subsystem": "self_growth"},
+    {"key": "self_reflection", "name": "自省", "icon": "🪞", "desc": "你理解自己感受和选择的能力", "subsystem": "self_growth"},
+    {"key": "emotion_stability", "name": "情绪稳定", "icon": "🧘", "desc": "你在压力和波动中保持平衡的能力", "subsystem": "emotion"},
+    {"key": "relationship_temperature", "name": "人际温度", "icon": "🔥", "desc": "你与他人之间的亲密度和互动质量", "subsystem": "relationship"},
+    {"key": "study_progress", "name": "学业推进", "icon": "📖", "desc": "你在学习上的节奏感和进展", "subsystem": "career_study"},
+    {"key": "career_explore", "name": "职业探索", "icon": "🧭", "desc": "你对职业方向的试探和思考", "subsystem": "career_study"},
+    {"key": "life_order", "name": "生活秩序", "icon": "🏠", "desc": "你日常生活中的规律性和自我照顾", "subsystem": "self_growth"},
+    {"key": "mindfulness", "name": "正念觉察", "icon": "🌿", "desc": "你对当下状态的觉察和接纳", "subsystem": "emotion"}
+  ],
+  "guidance_reward_range": [1, 3],
+  "diary_reward_points": 2,
+  "streak_bonus": {"3": 3, "7": 5, "14": 10, "30": 20},
+  "update_notes": "此配置文件可随时修改，后端自动读取最新版本，无需重启服务。"
+}

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七钛空间后台管理 - AI Prompt管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; background: #f0f2f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .sidebar { background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: white; min-height: 100vh; padding: 0; position: fixed; width: 240px; left: 0; top: 0; z-index: 100; }
+        .sidebar-brand { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-brand h4 { margin: 0; font-weight: 700; font-size: 18px; }
+        .sidebar-brand small { color: rgba(255,255,255,0.5); font-size: 12px; }
+        .sidebar-nav { padding: 16px 12px; }
+        .sidebar-nav a { color: rgba(255,255,255,0.7); text-decoration: none; display: flex; align-items: center; padding: 12px 16px; margin-bottom: 4px; border-radius: 8px; transition: all 0.2s; font-size: 14px; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-nav a.active { background: rgba(102,126,234,0.3); color: white; font-weight: 600; }
+        .sidebar-nav a .icon { margin-right: 12px; font-size: 18px; width: 24px; text-align: center; }
+        .main-content { margin-left: 240px; padding: 24px; }
+        .page-header { margin-bottom: 24px; }
+        .page-header h2 { font-size: 24px; font-weight: 700; color: #1a1a2e; margin: 0; }
+        .prompt-card { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow: hidden; margin-bottom: 20px; }
+        .prompt-card-header { padding: 16px 20px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+        .prompt-card-header h5 { margin: 0; font-weight: 600; font-size: 16px; color: #1a1a2e; }
+        .prompt-card-body { padding: 20px; }
+        .prompt-label { font-size: 13px; color: #8c8c8c; margin-bottom: 8px; font-weight: 500; }
+        .prompt-textarea { width: 100%; min-height: 400px; border: 1px solid #e8e8e8; border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.6; resize: vertical; font-family: 'Courier New', monospace; background: #fafafa; transition: border-color 0.2s; }
+        .prompt-textarea:focus { border-color: #667eea; outline: none; background: white; }
+        .btn-save { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; padding: 8px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
+        .btn-save:hover { opacity: 0.9; color: white; }
+        .btn-reset { background: #f5f5f5; border: 1px solid #e8e8e8; color: #666; padding: 8px 24px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+        .btn-reset:hover { background: #e8e8e8; }
+        .prompt-tabs .nav-link { color: #666; font-size: 14px; padding: 10px 20px; border: none; border-bottom: 2px solid transparent; }
+        .prompt-tabs .nav-link.active { color: #667eea; font-weight: 600; border-bottom-color: #667eea; background: transparent; }
+        .toast-msg { position: fixed; top: 20px; right: 20px; padding: 12px 24px; border-radius: 8px; color: white; font-size: 14px; z-index: 9999; display: none; animation: fadeInOut 2s ease-in-out; }
+        .toast-success { background: #52c41a; }
+        .toast-error { background: #ff4d4f; }
+        @keyframes fadeInOut { 0%{opacity:0;transform:translateY(-10px)} 10%{opacity:1;transform:translateY(0)} 80%{opacity:1} 100%{opacity:0} }
+        .file-info { font-size: 12px; color: #aaa; margin-top: 4px; }
+        .char-count { font-size: 12px; color: #aaa; text-align: right; margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div id="toast" class="toast-msg"></div>
+    {% include '_sidebar.html' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h2>🤖 AI Prompt管理</h2>
+            <p style="color:#8c8c8c;font-size:14px;margin-top:4px;">管理三大AI功能的核心Prompt，修改后即时生效</p>
+        </div>
+
+        <ul class="nav prompt-tabs mb-3" id="promptTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-tab="diary_analysis" onclick="switchTab('diary_analysis')">📝 日记分析</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-tab="life_system" onclick="switchTab('life_system')">🎯 人生系统</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-tab="diary_question" onclick="switchTab('diary_question')">❓ AI提问引导</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-tab="question_bank" onclick="switchTab('question_bank')">📚 问题库</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-tab="life_config" onclick="switchTab('life_config')">⚙️ 人生系统配置</button>
+            </li>
+        </ul>
+
+        <div id="tab-diary_analysis" class="prompt-card">
+            <div class="prompt-card-header">
+                <div>
+                    <h5>📝 日记分析 Prompt</h5>
+                    <div class="file-info">文件: ai_prompts/diary_analysis.txt | 功能: 分析日记内容、生成标题、标签、用户画像蒸馏</div>
+                </div>
+                <div>
+                    <button class="btn-reset" onclick="resetPrompt('diary_analysis')">重置</button>
+                    <button class="btn-save" onclick="savePrompt('diary_analysis')">保存并更新</button>
+                </div>
+            </div>
+            <div class="prompt-card-body">
+                <textarea id="editor-diary_analysis" class="prompt-textarea" oninput="updateCharCount('diary_analysis')"></textarea>
+                <div id="count-diary_analysis" class="char-count">0 字符</div>
+            </div>
+        </div>
+
+        <div id="tab-life_system" class="prompt-card" style="display:none">
+            <div class="prompt-card-header">
+                <div>
+                    <h5>🎯 人生系统 Prompt</h5>
+                    <div class="file-info">文件: ai_prompts/life_system.txt | 功能: 进度条分析、阶段弹窗、todolist建议</div>
+                </div>
+                <div>
+                    <button class="btn-reset" onclick="resetPrompt('life_system')">重置</button>
+                    <button class="btn-save" onclick="savePrompt('life_system')">保存并更新</button>
+                </div>
+            </div>
+            <div class="prompt-card-body">
+                <textarea id="editor-life_system" class="prompt-textarea" oninput="updateCharCount('life_system')"></textarea>
+                <div id="count-life_system" class="char-count">0 字符</div>
+            </div>
+        </div>
+
+        <div id="tab-diary_question" class="prompt-card" style="display:none">
+            <div class="prompt-card-header">
+                <div>
+                    <h5>❓ AI提问引导 Prompt</h5>
+                    <div class="file-info">文件: ai_prompts/diary_question.txt | 功能: 通过问答引导用户完成日记</div>
+                </div>
+                <div>
+                    <button class="btn-reset" onclick="resetPrompt('diary_question')">重置</button>
+                    <button class="btn-save" onclick="savePrompt('diary_question')">保存并更新</button>
+                </div>
+            </div>
+            <div class="prompt-card-body">
+                <textarea id="editor-diary_question" class="prompt-textarea" oninput="updateCharCount('diary_question')"></textarea>
+                <div id="count-diary_question" class="char-count">0 字符</div>
+            </div>
+        </div>
+
+        <div id="tab-question_bank" class="prompt-card" style="display:none">
+            <div class="prompt-card-header">
+                <div>
+                    <h5>📚 问题库配置</h5>
+                    <div class="file-info">文件: ai_prompts/question_bank.json | 功能: 预设问题分类和问题列表</div>
+                </div>
+                <div>
+                    <button class="btn-reset" onclick="resetPrompt('question_bank')">重置</button>
+                    <button class="btn-save" onclick="savePrompt('question_bank')">保存并更新</button>
+                </div>
+            </div>
+            <div class="prompt-card-body">
+                <textarea id="editor-question_bank" class="prompt-textarea" style="font-family:'Courier New',monospace;min-height:500px" oninput="updateCharCount('question_bank')"></textarea>
+                <div id="count-question_bank" class="char-count">0 字符</div>
+            </div>
+        </div>
+
+        <div id="tab-life_config" class="prompt-card" style="display:none">
+            <div class="prompt-card-header">
+                <div>
+                    <h5>⚙️ 人生系统配置</h5>
+                    <div class="file-info">文件: ai_prompts/life_system_config.json | 功能: 阶段定义、维度配置、进度参数</div>
+                </div>
+                <div>
+                    <button class="btn-reset" onclick="resetPrompt('life_config')">重置</button>
+                    <button class="btn-save" onclick="savePrompt('life_config')">保存并更新</button>
+                </div>
+            </div>
+            <div class="prompt-card-body">
+                <textarea id="editor-life_config" class="prompt-textarea" style="font-family:'Courier New',monospace;min-height:500px" oninput="updateCharCount('life_config')"></textarea>
+                <div id="count-life_config" class="char-count">0 字符</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const fileMap = {
+        'diary_analysis': 'diary_analysis.txt',
+        'life_system': 'life_system.txt',
+        'diary_question': 'diary_question.txt',
+        'question_bank': 'question_bank.json',
+        'life_config': 'life_system_config.json'
+    };
+    const contentCache = {};
+
+    function switchTab(tab) {
+        document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.prompt-tabs .nav-link').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tab).style.display = 'block';
+        document.querySelector('[data-tab="' + tab + '"]').classList.add('active');
+        if (!contentCache[tab]) loadPrompt(tab);
+    }
+
+    function loadPrompt(tab) {
+        const file = fileMap[tab];
+        fetch('/admin/ai_prompts/get?file=' + encodeURIComponent(file))
+            .then(r => r.json())
+            .then(d => {
+                if (d.code === 0) {
+                    contentCache[tab] = d.data;
+                    document.getElementById('editor-' + tab).value = d.data;
+                    updateCharCount(tab);
+                }
+            });
+    }
+
+    function savePrompt(tab) {
+        const content = document.getElementById('editor-' + tab).value;
+        const file = fileMap[tab];
+        fetch('/admin/ai_prompts/save', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({file: file, content: content})
+        }).then(r => r.json()).then(d => {
+            if (d.code === 0) {
+                contentCache[tab] = content;
+                showToast('保存成功，Prompt已更新', 'success');
+            } else {
+                showToast('保存失败: ' + d.msg, 'error');
+            }
+        }).catch(e => showToast('请求失败', 'error'));
+    }
+
+    function resetPrompt(tab) {
+        if (!confirm('确定要重置为当前保存的版本吗？')) return;
+        loadPrompt(tab);
+        showToast('已重置', 'success');
+    }
+
+    function updateCharCount(tab) {
+        const len = document.getElementById('editor-' + tab).value.length;
+        document.getElementById('count-' + tab).textContent = len + ' 字符';
+    }
+
+    function showToast(msg, type) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast-msg toast-' + type;
+        el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 2000);
+    }
+
+    loadPrompt('diary_analysis');
+    </script>
+</body>
+</html>
